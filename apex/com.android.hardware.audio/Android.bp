@@ -1,0 +1,59 @@
+package {
+    default_team: "trendy_team_android_media_audio_framework",
+    // See: http://go/android-license-faq
+    // A large-scale-change added 'default_applicable_licenses' to import
+    // all of the 'license_kinds' from "hardware_ga_audio_license"
+    // to get the below license kinds:
+    //   SPDX-license-identifier-Apache-2.0
+    default_applicable_licenses: ["hardware_ga_audio_license"],
+}
+
+apex {
+    name: "com.android.hardware.audio.ga",
+    manifest: "manifest.json",
+    file_contexts: "file_contexts",
+    key: "com.android.hardware.key",
+    certificate: ":com.android.hardware.certificate",
+    updatable: false,
+    vendor: true,
+
+    binaries: [
+        "android.hardware.audio.service-aidl.ga",
+        "android.hardware.audio.effect.service-aidl.ga",
+    ],
+    native_shared_libs: [
+        "libaecsw_ga",
+        "libagc1sw_ga",
+        "libagc2sw_ga",
+        "libbassboostsw_ga",
+        "libdownmixsw_ga",
+        "libdynamicsprocessingsw_ga",
+        "liberasersw_ga",
+        "libhapticgeneratorsw_ga",
+        "libloudnessenhancersw_ga",
+        "libeffectconfig_ga",
+        "libenvreverbsw_ga",
+        "libequalizersw_ga",
+        "libextensioneffect_ga",
+        "libnssw_ga",
+        "libpresetreverbsw_ga",
+        "libspatializersw_ga",
+        "libvirtualizersw_ga",
+        "libvisualizersw_ga",
+        "libvolumesw_ga",
+    ],
+    prebuilts: [
+        "android.hardware.audio.service-aidl.ga.rc",
+        "android.hardware.audio.service-aidl.ga.xml",
+        "android.hardware.bluetooth.audio.xml",
+        "audio_eraser_classifier_model",
+        "audio_eraser_separator_model",
+    ],
+    required: [
+        "aidl_audio_set_configurations_bfbs",
+        "aidl_default_audio_set_configurations_json",
+        "aidl_audio_set_scenarios_bfbs",
+        "aidl_default_audio_set_scenarios_json",
+        "hfp_codec_capabilities_xml",
+    ],
+}
