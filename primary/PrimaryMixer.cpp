@@ -17,8 +17,11 @@
 #define LOG_TAG "AHAL_PrimaryMixer"
 
 #include "PrimaryMixer.h"
+#include "alsa/UtilsAlsa.h"
 
 namespace aidl::android::hardware::audio::core::primary {
+
+PrimaryMixer::PrimaryMixer() : alsa::Mixer(alsa::getPrimaryAlsaCard()) {}
 
 // static
 PrimaryMixer& PrimaryMixer::getInstance() {

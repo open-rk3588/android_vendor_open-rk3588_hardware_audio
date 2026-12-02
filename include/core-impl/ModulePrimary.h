@@ -17,13 +17,19 @@
 #pragma once
 
 #include "core-impl/Module.h"
+#include "primary/PrimaryMixer.h"
 
 namespace aidl::android::hardware::audio::core {
 
 class ModulePrimary final : public Module {
   public:
     ModulePrimary(std::unique_ptr<Configuration>&& config)
-        : Module(Type::DEFAULT, std::move(config)) {}
+        : Module(Type::DEFAULT, std::move(config)) {
+        // Open the primary mixer eagerly so that platform <init> controls
+        // (ES8388 pin switches and initial levels) are applied before the
+        // first stream is started.
+        primary::PrimaryMixer::getInstance();
+    }
 
     ndk::ScopedAStatus getFlushFromFrameSupport(
             const ::aidl::android::media::audio::common::AudioPortConfig& in_config,

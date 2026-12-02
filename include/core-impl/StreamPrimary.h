@@ -58,11 +58,10 @@ class StreamPrimary : public StreamAlsaMonoPipe {
   private:
     using AlsaDeviceId = std::pair<int, int>;
 
-    static constexpr StreamPrimary::AlsaDeviceId kDefaultCardAndDeviceId{
-            primary::PrimaryMixer::kAlsaCard, primary::PrimaryMixer::kAlsaDevice};
     static constexpr StreamPrimary::AlsaDeviceId kStubDeviceId{
             primary::PrimaryMixer::kInvalidAlsaCard, primary::PrimaryMixer::kInvalidAlsaDevice};
 
+    static AlsaDeviceId getDefaultCardAndDeviceId();
     static AlsaDeviceId getCardAndDeviceId(
             const std::vector<::aidl::android::media::audio::common::AudioDevice>& devices);
     static bool useStubStream(bool isInput,

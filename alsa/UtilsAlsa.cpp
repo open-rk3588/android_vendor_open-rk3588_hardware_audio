@@ -14,12 +14,18 @@
  * limitations under the License.
  */
 
+#include <algorithm>
+#include <cctype>
+#include <cstdlib>
+#include <fstream>
 #include <map>
 #include <set>
+#include <string>
 
 #define LOG_TAG "AHAL_AlsaUtils"
 #include <Log.h>
 #include <Utils.h>
+#include <android-base/properties.h>
 #include <aidl/android/media/audio/common/AudioFormatType.h>
 #include <aidl/android/media/audio/common/PcmType.h>
 #include <audio_utils/primitives.h>
@@ -38,6 +44,80 @@ using aidl::android::media::audio::common::AudioPortExt;
 using aidl::android::media::audio::common::PcmType;
 
 namespace aidl::android::hardware::audio::core::alsa {
+
+namespace {
+
+// RK3588 enumeration from the device tree / Linux ACK sound card registration:
+// card 0 is the ALSA loopback, card 1 is hdmi0 and card 2 is the ES8388
+// (simple-audio-card, i2s0_8ch). The device property overrides this default.
+constexpr int kDefaultPrimaryAlsaCard = 2;
+constexpr int kDefaultPrimaryAlsaDevice = 0;
+
+bool containsIgnoreCase(const std::string& haystack, const std::string& needle) {
+    const auto it = std::search(
+            haystack.begin(), haystack.end(), needle.begin(), needle.end(),
+            [](char a, char b) {
+                return std::tolower(static_cast<unsigned char>(a)) ==
+                       std::tolower(static_cast<unsigned char>(b));
+            });
+    return it != haystack.end();
+}
+
+}  // namespace
+
+int findAlsaCardByName(const std::string& cardName) {
+    std::ifstream cardsFile("/proc/asound/cards");
+    if (!cardsFile.is_open()) {
+        LOG(WARNING) << __func__ << ": cannot open /proc/asound/cards";
+        return -1;
+    }
+    std::string line;
+    while (std::getline(cardsFile, line)) {
+        const auto nameBegin = line.find('[');
+        const auto nameEnd = line.find(']');
+        if (nameBegin == std::string::npos || nameEnd == std::string::npos ||
+            nameEnd <= nameBegin) {
+            continue;
+        }
+        const int card = std::atoi(line.c_str());
+        if (card < 0) continue;
+        const std::string shortName = line.substr(nameBegin + 1, nameEnd - nameBegin - 1);
+        const std::string longName = line.substr(nameEnd + 1);
+        if (containsIgnoreCase(shortName, cardName) ||
+            containsIgnoreCase(longName, cardName)) {
+            LOG(INFO) << __func__ << ": matched card " << card << " for name \"" << cardName
+                      << "\"";
+            return card;
+        }
+    }
+    LOG(WARNING) << __func__ << ": no ALSA card matches name \"" << cardName << "\"";
+    return -1;
+}
+
+int getPrimaryAlsaCard() {
+    const std::string cardName =
+            ::android::base::GetProperty("persist.vendor.audio.primary.card_name", "");
+    if (!cardName.empty()) {
+        if (const int card = findAlsaCardByName(cardName); card >= 0) {
+            return card;
+        }
+        LOG(WARNING) << __func__ << ": card name \"" << cardName
+                     << "\" not found, using card index";
+    }
+    int card = ::android::base::GetIntProperty("persist.vendor.audio.primary.card",
+                                               kDefaultPrimaryAlsaCard);
+    if (card < 0) card = kDefaultPrimaryAlsaCard;
+    LOG(DEBUG) << __func__ << ": using ALSA card " << card;
+    return card;
+}
+
+int getPrimaryAlsaDevice() {
+    int device = ::android::base::GetIntProperty("persist.vendor.audio.primary.device",
+                                                 kDefaultPrimaryAlsaDevice);
+    if (device < 0) device = kDefaultPrimaryAlsaDevice;
+    LOG(DEBUG) << __func__ << ": using ALSA device " << device;
+    return device;
+}
 
 const float kUnityGainFloat = 1.0f;
 

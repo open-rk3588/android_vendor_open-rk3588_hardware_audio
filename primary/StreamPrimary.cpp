@@ -175,10 +175,15 @@ bool StreamPrimary::isStubStream() {
 }
 
 // static
+StreamPrimary::AlsaDeviceId StreamPrimary::getDefaultCardAndDeviceId() {
+    return {alsa::getPrimaryAlsaCard(), alsa::getPrimaryAlsaDevice()};
+}
+
+// static
 StreamPrimary::AlsaDeviceId StreamPrimary::getCardAndDeviceId(
         const std::vector<AudioDevice>& devices) {
     if (devices.empty() || devices[0].address.getTag() != AudioDeviceAddress::id) {
-        return kDefaultCardAndDeviceId;
+        return getDefaultCardAndDeviceId();
     }
     std::string deviceAddress = devices[0].address.get<AudioDeviceAddress::id>();
     AlsaDeviceId cardAndDeviceId;
@@ -186,7 +191,7 @@ StreamPrimary::AlsaDeviceId StreamPrimary::getCardAndDeviceId(
         suffixPos == std::string::npos ||
         sscanf(deviceAddress.c_str() + suffixPos, "CARD_%d_DEV_%d", &cardAndDeviceId.first,
                &cardAndDeviceId.second) != 2) {
-        return kDefaultCardAndDeviceId;
+        return getDefaultCardAndDeviceId();
     }
     LOG(DEBUG) << __func__ << ": parsed with card id " << cardAndDeviceId.first << ", device id "
                << cardAndDeviceId.second;

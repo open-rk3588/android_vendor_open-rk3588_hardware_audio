@@ -20,6 +20,7 @@
 #include <iostream>
 #include <memory>
 #include <optional>
+#include <string>
 #include <vector>
 
 #include <aidl/android/media/audio/common/AudioChannelLayout.h>
@@ -75,6 +76,12 @@ std::optional<DeviceProfile> getDeviceProfile(
         const ::aidl::android::media::audio::common::AudioDevice& audioDevice, bool isInput);
 std::optional<DeviceProfile> getDeviceProfile(
         const ::aidl::android::media::audio::common::AudioPort& audioPort);
+// Default ALSA card/device used by the primary module. The values are read
+// from persist.vendor.audio.primary.{card_name,card,device}. Card name lookup
+// matches both the short id and the long name in /proc/asound/cards.
+int findAlsaCardByName(const std::string& cardName);
+int getPrimaryAlsaCard();
+int getPrimaryAlsaDevice();
 std::optional<struct pcm_config> getPcmConfig(const StreamContext& context, bool isInput);
 std::vector<int> getSampleRatesFromProfile(const alsa_device_profile* profile);
 DeviceProxy openProxyForAttachedDevice(const DeviceProfile& deviceProfile,
