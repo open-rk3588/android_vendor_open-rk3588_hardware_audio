@@ -30,6 +30,8 @@ extern "C" {
 #include <tinyalsa/mixer.h>
 }
 
+#include "MixerConfig.h"
+
 namespace aidl::android::hardware::audio::core::alsa {
 
 class Mixer {
@@ -51,34 +53,26 @@ class Mixer {
     ndk::ScopedAStatus setVolumes(const std::vector<float>& volumes);
 
   private:
-    enum Control {
-        MASTER_SWITCH,
-        MASTER_VOLUME,
-        HW_VOLUME,
-        MIC_SWITCH,
-        MIC_GAIN,
-    };
-    using ControlNamesAndExpectedCtlType = std::pair<std::string, enum mixer_ctl_type>;
-    using Controls = std::map<Control, struct mixer_ctl*>;
+    using Controls = std::map<MixerFunction, std::vector<struct mixer_ctl*>>;
+    using ControlList = std::vector<struct mixer_ctl*>;
 
-    friend std::ostream& operator<<(std::ostream&, Control);
-    static const std::map<Control, std::vector<ControlNamesAndExpectedCtlType>> kPossibleControls;
-    static Controls initializeMixerControls(struct mixer* mixer);
+    static Controls initializeMixerControls(struct mixer* mixer, int card);
+    static void applyInitControls(struct mixer* mixer, int card);
 
-    ndk::ScopedAStatus findControl(Control ctl, struct mixer_ctl** result);
-    ndk::ScopedAStatus getMixerControlMute(Control ctl, bool* muted);
-    ndk::ScopedAStatus getMixerControlVolume(Control ctl, float* volume);
-    ndk::ScopedAStatus setMixerControlMute(Control ctl, bool muted);
-    ndk::ScopedAStatus setMixerControlVolume(Control ctl, float volume);
+    ndk::ScopedAStatus findControls(MixerFunction function, const ControlList** result);
+    ndk::ScopedAStatus getMixerControlMute(MixerFunction function, bool* muted);
+    ndk::ScopedAStatus getMixerControlVolume(MixerFunction function, float* volume);
+    ndk::ScopedAStatus setMixerControlMute(MixerFunction function, bool muted);
+    ndk::ScopedAStatus setMixerControlVolume(MixerFunction function, float volume);
 
-    int getMixerControlPercent(struct mixer_ctl* ctl, std::vector<int>* percents)
+    int getMixerControlPercent(const ControlList& ctls, std::vector<int>* percents)
             REQUIRES(mMixerAccess);
-    int getMixerControlValues(struct mixer_ctl* ctl, std::vector<int>* values)
+    int getMixerControlValues(const ControlList& ctls, std::vector<int>* values)
             REQUIRES(mMixerAccess);
-    int setMixerControlPercent(struct mixer_ctl* ctl, int percent) REQUIRES(mMixerAccess);
-    int setMixerControlPercent(struct mixer_ctl* ctl, const std::vector<int>& percents)
+    int setMixerControlPercent(const ControlList& ctls, int percent) REQUIRES(mMixerAccess);
+    int setMixerControlPercent(const ControlList& ctls, const std::vector<int>& percents)
             REQUIRES(mMixerAccess);
-    int setMixerControlValue(struct mixer_ctl* ctl, int value) REQUIRES(mMixerAccess);
+    int setMixerControlValue(const ControlList& ctls, int value) REQUIRES(mMixerAccess);
 
     // Since ALSA functions do not use internal locking, enforce thread safety at our level.
     std::mutex mMixerAccess;

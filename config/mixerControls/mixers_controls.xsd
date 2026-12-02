@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Copyright (C) 2026 The Android Open Source Project
+
+     Licensed under the Apache License, Version 2.0 (the "License");
+     you may not use this file except in compliance with the License.
+     You may obtain a copy of the License at
+
+          http://www.apache.org/licenses/LICENSE-2.0
+
+     Unless required by applicable law or agreed to in writing, software
+     distributed under the License is distributed on an "AS IS" BASIS,
+     WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+     See the License for the specific language governing permissions and
+     limitations under the License.
+-->
+<xs:schema version="1.0"
+           elementFormDefault="qualified"
+           attributeFormDefault="unqualified"
+           xmlns:xs="http://www.w3.org/2001/XMLSchema">
+
+    <!-- Audio HAL mixer control configuration.
+         This schema is compiled with the Config File Schema API (xsdc) and is
+         used to map the generic HAL control functions to platform specific
+         ALSA control names. It also provides ALSA controls which must be
+         written when a card mixer is opened (routing, pin switches, initial
+         output levels). -->
+
+    <xs:simpleType name="function">
+        <xs:annotation>
+            <xs:documentation xml:lang="en">
+                HAL control function. MASTER_SWITCH and MIC_SWITCH must map to
+                boolean controls, the others to integer controls.
+            </xs:documentation>
+        </xs:annotation>
+        <xs:restriction base="xs:token">
+            <xs:enumeration value="MASTER_SWITCH"/>
+            <xs:enumeration value="MASTER_VOLUME"/>
+            <xs:enumeration value="HW_VOLUME"/>
+            <xs:enumeration value="MIC_SWITCH"/>
+            <xs:enumeration value="MIC_GAIN"/>
+        </xs:restriction>
+    </xs:simpleType>
+
+    <xs:simpleType name="controlType">
+        <xs:annotation>
+            <xs:documentation xml:lang="en">
+                Expected ALSA control type. When omitted the control is looked
+                up by name and its actual type is used.
+            </xs:documentation>
+        </xs:annotation>
+        <xs:restriction base="xs:token">
+            <xs:enumeration value="bool"/>
+            <xs:enumeration value="int"/>
+            <xs:enumeration value="enum"/>
+        </xs:restriction>
+    </xs:simpleType>
+
+    <xs:complexType name="control">
+        <xs:annotation>
+            <xs:documentation xml:lang="en">
+                Maps one HAL function to one or more ALSA controls. All names
+                which exist on the card are used, which allows a function to
+                drive several controls (for example Headphones and Speaker
+                switches, or Output 1 and Output 2 volumes). Names which do not
+                exist on the card are ignored, so one file can be shared by
+                several boards.
+            </xs:documentation>
+        </xs:annotation>
+        <xs:sequence>
+            <xs:element name="name" type="xs:token" maxOccurs="unbounded"/>
+        </xs:sequence>
+        <xs:attribute name="function" type="function" use="required"/>
+        <xs:attribute name="type" type="controlType" use="optional"/>
+    </xs:complexType>
+
+    <xs:complexType name="set">
+        <xs:annotation>
+            <xs:documentation xml:lang="en">
+                Sets an ALSA control by name. For integer controls the value is
+                a comma separated list of integers, one per control value; for
+                enum controls the value is the enum string (or an integer).
+            </xs:documentation>
+        </xs:annotation>
+        <xs:attribute name="name" type="xs:token" use="required"/>
+        <xs:attribute name="value" type="xs:string" use="required"/>
+    </xs:complexType>
+
+    <xs:complexType name="init">
+        <xs:sequence>
+            <xs:element name="set" type="set" minOccurs="0" maxOccurs="unbounded"/>
+        </xs:sequence>
+    </xs:complexType>
+
+    <xs:complexType name="card">
+        <xs:annotation>
+            <xs:documentation xml:lang="en">
+                Controls and initialization values which are only applied to a
+                specific ALSA card. Card sections are merged on top of the
+                root-level controls. This keeps the built-in defaults for cards
+                which are not described here (for example USB audio).
+            </xs:documentation>
+        </xs:annotation>
+        <xs:sequence>
+            <xs:element name="control" type="control" minOccurs="0" maxOccurs="unbounded"/>
+            <xs:element name="init" type="init" minOccurs="0"/>
+        </xs:sequence>
+        <xs:attribute name="index" type="xs:unsignedInt" use="required"/>
+    </xs:complexType>
+
+    <xs:element name="mixerControls">
+        <xs:complexType>
+            <xs:sequence>
+                <xs:element name="control" type="control" minOccurs="0" maxOccurs="unbounded"/>
+                <xs:element name="init" type="init" minOccurs="0"/>
+                <xs:element name="card" type="card" minOccurs="0" maxOccurs="unbounded"/>
+            </xs:sequence>
+        </xs:complexType>
+    </xs:element>
+</xs:schema>

@@ -1,0 +1,11 @@
+package {
+    default_team: "trendy_team_android_media_audio_framework",
+    default_applicable_licenses: ["hardware_ga_audio_license"],
+}
+
+xsd_config {
+    name: "mixers_controls_config_ga",
+    srcs: ["mixers_controls.xsd"],
+    package_name: "android.hardware.audio.mixer.controls",
+    nullability: true,
+}

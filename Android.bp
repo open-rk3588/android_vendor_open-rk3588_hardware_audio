@@ -76,6 +76,7 @@ cc_library {
         "Telephony.cpp",
         "XsdcConversion.cpp",
         "alsa/Mixer.cpp",
+        "alsa/MixerConfig.cpp",
         "alsa/ModuleAlsa.cpp",
         "alsa/StreamAlsa.cpp",
         "alsa/StreamAlsaBase.cpp",
@@ -106,16 +107,19 @@ cc_library {
         "audio_policy_capengine_configuration_aidl_ga",
         "audio_policy_configuration_aidl_ga",
         "audio_policy_engine_configuration_aidl_ga",
+        "mixers_controls_config_ga",
     ],
     generated_headers: [
         "audio_policy_capengine_configuration_aidl_ga",
         "audio_policy_configuration_aidl_ga",
         "audio_policy_engine_configuration_aidl_ga",
+        "mixers_controls_config_ga",
     ],
     export_generated_headers: [
         "audio_policy_capengine_configuration_aidl_ga",
         "audio_policy_configuration_aidl_ga",
         "audio_policy_engine_configuration_aidl_ga",
+        "mixers_controls_config_ga",
     ],
     shared_libs: [
         "android.hardware.bluetooth.audio-impl",

@@ -1,0 +1,67 @@
+// Signature format: 2.0
+package android.hardware.audio.mixer.controls {
+
+  public class Card {
+    ctor public Card();
+    method @Nullable public java.util.List<android.hardware.audio.mixer.controls.Control> getControl();
+    method @Nullable public long getIndex();
+    method @Nullable public android.hardware.audio.mixer.controls.Init getInit();
+    method public void setIndex(@Nullable long);
+    method public void setInit(@Nullable android.hardware.audio.mixer.controls.Init);
+  }
+
+  public class Control {
+    ctor public Control();
+    method @Nullable public android.hardware.audio.mixer.controls.Function getFunction();
+    method @Nullable public java.util.List<java.lang.String> getName();
+    method @Nullable public android.hardware.audio.mixer.controls.ControlType getType();
+    method public void setFunction(@Nullable android.hardware.audio.mixer.controls.Function);
+    method public void setType(@Nullable android.hardware.audio.mixer.controls.ControlType);
+  }
+
+  public enum ControlType {
+    method @NonNull public String getRawName();
+    enum_constant public static final android.hardware.audio.mixer.controls.ControlType _enum;
+    enum_constant public static final android.hardware.audio.mixer.controls.ControlType _int;
+    enum_constant public static final android.hardware.audio.mixer.controls.ControlType bool;
+  }
+
+  public enum Function {
+    method @NonNull public String getRawName();
+    enum_constant public static final android.hardware.audio.mixer.controls.Function HW_VOLUME;
+    enum_constant public static final android.hardware.audio.mixer.controls.Function MASTER_SWITCH;
+    enum_constant public static final android.hardware.audio.mixer.controls.Function MASTER_VOLUME;
+    enum_constant public static final android.hardware.audio.mixer.controls.Function MIC_GAIN;
+    enum_constant public static final android.hardware.audio.mixer.controls.Function MIC_SWITCH;
+  }
+
+  public class Init {
+    ctor public Init();
+    method @Nullable public java.util.List<android.hardware.audio.mixer.controls.Set> getSet();
+  }
+
+  public class MixerControls {
+    ctor public MixerControls();
+    method @Nullable public java.util.List<android.hardware.audio.mixer.controls.Card> getCard();
+    method @Nullable public java.util.List<android.hardware.audio.mixer.controls.Control> getControl();
+    method @Nullable public android.hardware.audio.mixer.controls.Init getInit();
+    method public void setInit(@Nullable android.hardware.audio.mixer.controls.Init);
+  }
+
+  public class Set {
+    ctor public Set();
+    method @Nullable public String getName();
+    method @Nullable public String getValue();
+    method public void setName(@Nullable String);
+    method public void setValue(@Nullable String);
+  }
+
+  public class XmlParser {
+    ctor public XmlParser();
+    method @Nullable public static android.hardware.audio.mixer.controls.MixerControls read(@NonNull java.io.InputStream) throws javax.xml.datatype.DatatypeConfigurationException, java.io.IOException, org.xmlpull.v1.XmlPullParserException;
+    method @Nullable public static String readText(@NonNull org.xmlpull.v1.XmlPullParser) throws java.io.IOException, org.xmlpull.v1.XmlPullParserException;
+    method public static void skip(@NonNull org.xmlpull.v1.XmlPullParser) throws java.io.IOException, org.xmlpull.v1.XmlPullParserException;
+  }
+
+}
+
