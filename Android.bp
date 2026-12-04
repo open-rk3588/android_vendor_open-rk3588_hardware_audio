@@ -52,7 +52,7 @@ cc_defaults {
 }
 
 cc_library {
-    name: "libaudioserviceexampleimpl_ga",
+    name: "libaudioservice_ga",
     defaults: [
         "ga_aidlaudioservice_defaults",
         "latest_android_media_audio_common_types_ndk_shared",
@@ -203,7 +203,7 @@ cc_binary {
         "latest_android_media_audio_common_types_ndk_shared",
     ],
     static_libs: [
-        "libaudioserviceexampleimpl_ga",
+        "libaudioservice_ga",
     ],
     shared_libs: [
         "android.hardware.bluetooth.audio-impl",
